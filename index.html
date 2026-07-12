@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leader Sport — Scan It. Size It. Wear It.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --pitch-dark:#0B2A1E;
+    --pitch:#123A28;
+    --turf:#3E8E5A;
+    --turf-bright:#5CB57A;
+    --chalk:#EEF1E8;
+    --chalk-dim:#DDE3D6;
+    --ink:#0E120F;
+    --gold:#D8A93B;
+    --red:#C1443C;
+    --white:#FFFFFF;
+    --radius:2px;
+    --disp:'Anton', sans-serif;
+    --head:'Oswald', sans-serif;
+    --body:'Work Sans', sans-serif;
+    --mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:var(--body);
+    background:var(--chalk);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  img,svg{display:block;max-width:100%;}
+  button{font-family:inherit;cursor:pointer;}
+  :focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ---------- Header ---------- */
+  .site-header{
+    position:sticky; top:0; z-index:50;
+    background:var(--pitch-dark);
+    color:var(--chalk);
+    border-bottom:3px solid var(--gold);
+  }
+  .header-inner{
+    max-width:1200px; margin:0 auto; padding:14px 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+  }
+  .logo{
+    font-family:var(--disp); letter-spacing:1px; font-size:1.5rem; text-decoration:none;
+    display:flex; align-items:baseline; gap:8px;
+  }
+  .logo .num{color:var(--gold); font-size:1rem; font-family:var(--mono);}
+  .main-nav{display:flex; align-items:center; gap:28px;}
+  .main-nav a{
+    font-family:var(--head); font-size:0.85rem; letter-spacing:1.5px; text-transform:uppercase;
+    text-decoration:none; color:var(--chalk-dim); padding:6px 2px; border-bottom:2px solid transparent;
+    transition:border-color .2s, color .2s;
+  }
+  .main-nav a:hover{color:var(--white); border-color:var(--turf-bright);}
+  .header-actions{display:flex; align-items:center; gap:14px;}
+  .btn{
+    font-family:var(--head); font-size:0.8rem; letter-spacing:1.2px; text-transform:uppercase;
+    padding:10px 18px; border-radius:var(--radius); border:2px solid var(--gold); background:transparent;
+    color:var(--chalk); transition:background .2s, color .2s;
+  }
+  .btn:hover{background:var(--gold); color:var(--ink);}
+  .btn-solid{background:var(--gold); color:var(--ink);}
+  .btn-solid:hover{background:var(--turf-bright); border-color:var(--turf-bright); color:var(--ink);}
+  .cart-btn{
+    position:relative; background:none; border:none; color:var(--chalk); padding:6px;
+  }
+  .cart-count{
+    position:absolute; top:-4px; right:-6px; background:var(--red); color:#fff;
+    font-family:var(--mono); font-size:0.65rem; min-width:18px; height:18px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; padding:0 2px;
+  }
+  .nav-toggle{display:none; background:none;border:1px solid var(--chalk-dim); color:var(--chalk); padding:8px 10px;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:
+      radial-gradient(1200px 500px at 80% -10%, rgba(62,142,90,.35), transparent 60%),
+      linear-gradient(180deg, var(--pitch-dark) 0%, var(--pitch) 100%);
+    color:var(--chalk);
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-inner{
+    max-width:1200px; margin:0 auto; padding:72px 24px 56px;
+    display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center;
+  }
+  .eyebrow{
+    font-family:var(--mono); letter-spacing:3px; text-transform:uppercase; font-size:0.75rem;
+    color:var(--turf-bright); margin:0 0 14px;
+  }
+  .hero h1{
+    font-family:var(--disp); font-weight:400; font-size:clamp(2.6rem, 6vw, 4.6rem);
+    line-height:0.98; margin:0 0 18px; letter-spacing:0.5px;
+  }
+  .hero h1 span{color:var(--gold);}
+  .hero p.lead{
+    font-size:1.05rem; line-height:1.6; color:var(--chalk-dim); max-width:44ch; margin:0 0 30px;
+  }
+  .hero-ctas{display:flex; gap:14px; flex-wrap:wrap;}
+
+  /* Scoreboard signature element */
+  .scoreboard{
+    background:var(--ink); border:3px solid var(--turf); border-radius:4px;
+    padding:22px; box-shadow:0 20px 60px rgba(0,0,0,.45);
+  }
+  .scoreboard-head{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--mono); font-size:0.7rem; letter-spacing:2px; color:var(--turf-bright);
+    text-transform:uppercase; margin-bottom:14px; border-bottom:1px solid rgba(255,255,255,.12); padding-bottom:10px;
+  }
+  .scoreboard-dot{width:8px;height:8px;border-radius:50%;background:var(--red); display:inline-block; margin-right:6px; animation:blink 1.6s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+  .board-rows{display:flex; flex-direction:column; gap:8px;}
+  .board-row{
+    display:grid; grid-template-columns:70px 1fr 60px; align-items:center; gap:10px;
+    font-family:var(--mono); font-size:0.9rem; color:var(--chalk);
+  }
+  .board-row .size-tag{
+    background:var(--pitch); color:var(--gold); text-align:center; padding:4px 0; border-radius:2px; font-weight:600;
+  }
+  .board-row .bar{height:8px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden;}
+  .board-row .bar>span{display:block; height:100%; background:linear-gradient(90deg, var(--turf), var(--turf-bright)); animation:grow 1.4s ease-out;}
+  @keyframes grow{from{width:0;}}
+  .board-row .stk{text-align:right; color:var(--chalk-dim);}
+
+  /* ---------- Sections generic ---------- */
+  section.shop{max-width:1200px; margin:0 auto; padding:64px 24px;}
+  .section-head{display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:32px; flex-wrap:wrap;}
+  .section-head h2{
+    font-family:var(--head); font-weight:700; font-size:clamp(1.8rem,3.4vw,2.6rem);
+    margin:2px 0 0; text-transform:uppercase; letter-spacing:1px;
+  }
+  .section-head .eyebrow{margin-bottom:6px; color:var(--turf);}
+  .section-note{font-family:var(--mono); font-size:0.8rem; color:#5a6a5f; max-width:34ch;}
+
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:22px;
+  }
+
+  /* Product card = hang tag styling */
+  .card{
+    background:var(--white); border:1px solid #d8ddd1; border-radius:3px; position:relative; overflow:hidden;
+    display:flex; flex-direction:column;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{transform:translateY(-4px); box-shadow:0 14px 30px rgba(11,42,30,.14);}
+  .card-media{
+    background:linear-gradient(160deg, var(--chalk-dim), #fff);
+    padding:22px; display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .card-media .jersey-svg{width:120px; height:120px;}
+  .punch{
+    position:absolute; top:14px; right:14px; width:16px; height:16px; border-radius:50%;
+    background:var(--chalk); border:2px dashed #b9c0ae;
+  }
+  .card-body{padding:16px 18px 18px; display:flex; flex-direction:column; gap:10px; flex:1;}
+  .card-body h3{font-family:var(--head); font-size:1.05rem; margin:0; text-transform:uppercase; letter-spacing:.5px;}
+  .card-sku{font-family:var(--mono); font-size:0.7rem; color:#8b9285; letter-spacing:1px;}
+  .card-price{font-family:var(--mono); font-size:1rem; color:var(--pitch); font-weight:600;}
+
+  .size-row{display:flex; flex-wrap:wrap; gap:6px; margin-top:2px;}
+  .size-pill{
+    font-family:var(--mono); font-size:0.72rem; padding:6px 4px; min-width:34px; text-align:center;
+    border:1px solid #c7cdbc; background:#fff; border-radius:2px; color:var(--ink);
+    transition:background .15s, color .15s, border-color .15s;
+  }
+  .size-pill[data-stock="0"]{
+    color:#b9beb0; border-color:#e3e6dc; background:repeating-linear-gradient(45deg,#f3f4ef,#f3f4ef 4px,#e9ebe3 4px,#e9ebe3 8px);
+    cursor:not-allowed; text-decoration:line-through;
+  }
+  .size-pill.selected{background:var(--pitch); color:var(--white); border-color:var(--pitch);}
+  .size-pill:not([data-stock="0"]):hover{border-color:var(--turf);}
+
+  .card-actions{display:flex; gap:8px; margin-top:auto; padding-top:6px;}
+  .add-btn{
+    flex:1; background:var(--pitch); color:var(--chalk); border:none; padding:11px 10px;
+    font-family:var(--head); font-size:0.78rem; letter-spacing:1px; text-transform:uppercase; border-radius:2px;
+    transition:background .2s;
+  }
+  .add-btn:disabled{background:#c7cdbc; cursor:not-allowed;}
+  .add-btn:not(:disabled):hover{background:var(--turf);}
+  .tag-btn{
+    background:none; border:1px solid #c7cdbc; color:var(--ink); padding:0 12px; border-radius:2px; font-size:0.9rem;
+  }
+  .tag-btn:hover{border-color:var(--pitch);}
+
+  .stock-hint{font-family:var(--mono); font-size:0.68rem; color:#8b9285;}
+
+  /* ---------- Scan section ---------- */
+  .scan-band{
+    background:var(--pitch-dark); color:var(--chalk); padding:56px 24px;
+  }
+  .scan-band-inner{max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center;}
+  .scan-band h2{font-family:var(--head); text-transform:uppercase; font-size:1.9rem; margin:6px 0 12px;}
+  .scan-band p{color:var(--chalk-dim); max-width:46ch; line-height:1.6;}
+  .scan-illustration{
+    border:2px dashed var(--turf); border-radius:6px; padding:30px; text-align:center; font-family:var(--mono);
+    color:var(--turf-bright); font-size:0.85rem; letter-spacing:1px;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{background:var(--ink); color:var(--chalk-dim); padding:40px 24px 26px;}
+  .footer-inner{max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; flex-wrap:wrap; gap:20px;}
+  .footer-inner .logo{color:var(--chalk);}
+  footer .fine{font-family:var(--mono); font-size:0.72rem; color:#6b7568; margin-top:18px;}
+
+  /* ---------- Modal shared ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(11,20,15,.66); display:none;
+    align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--white); border-radius:4px; max-width:520px; width:100%; max-height:88vh; overflow-y:auto;
+    position:relative; box-shadow:0 30px 80px rgba(0,0,0,.4);
+  }
+  .modal-head{
+    display:flex; justify-content:space-between; align-items:center; padding:18px 22px;
+    border-bottom:1px solid var(--chalk-dim); background:var(--pitch-dark); color:var(--chalk); border-radius:4px 4px 0 0;
+  }
+  .modal-head h3{margin:0; font-family:var(--head); text-transform:uppercase; letter-spacing:1px; font-size:1.05rem;}
+  .modal-close{background:none; border:none; color:var(--chalk); font-size:1.3rem; line-height:1; padding:4px 8px;}
+  .modal-body{padding:22px;}
+
+  /* Scanner modal specifics */
+  #qr-reader{width:100%; border-radius:3px; overflow:hidden; border:2px solid var(--pitch);}
+  .scan-status{font-family:var(--mono); font-size:0.82rem; margin:14px 0; padding:10px 12px; background:var(--chalk); border-left:3px solid var(--turf);}
+  .scan-status.err{border-left-color:var(--red);}
+  .manual-row{display:flex; gap:8px; margin-top:14px;}
+  .manual-row input{
+    flex:1; padding:10px 12px; border:1px solid #c7cdbc; border-radius:2px; font-family:var(--mono); font-size:0.85rem;
+  }
+  .result-card{margin-top:18px; border:1px solid var(--chalk-dim); border-radius:3px; padding:16px; display:none;}
+  .result-card.show{display:block;}
+  .result-head{display:flex; gap:14px; align-items:center;}
+  .result-head .jersey-svg{width:64px; height:64px; flex-shrink:0;}
+  .result-sizes{display:grid; grid-template-columns:repeat(auto-fit,minmax(70px,1fr)); gap:8px; margin-top:14px;}
+  .result-sizes div{
+    text-align:center; padding:8px 4px; border-radius:2px; font-family:var(--mono); font-size:0.72rem; border:1px solid var(--chalk-dim);
+  }
+  .result-sizes .in{background:#eaf5ee; border-color:var(--turf); color:var(--pitch);}
+  .result-sizes .out{background:#f7f2ef; border-color:var(--red); color:var(--red); text-decoration:line-through;}
+
+  /* Tag preview modal */
+  .tag-card{
+    border:2px dashed #b9c0ae; border-radius:6px; padding:22px; text-align:center; position:relative;
+  }
+  .tag-card::before{
+    content:''; position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+    width:16px; height:16px; border-radius:50%; background:var(--chalk); border:2px solid #b9c0ae;
+  }
+  #qr-render{display:flex; justify-content:center; margin:14px 0;}
+  .barcode-fake{
+    height:36px; margin:14px auto 6px; max-width:220px;
+    background-image:repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 6px, transparent 6px 9px);
+  }
+  .tag-code{font-family:var(--mono); font-size:0.95rem; letter-spacing:2px;}
+
+  /* Cart drawer */
+  .drawer-overlay{
+    position:fixed; inset:0; background:rgba(11,20,15,.5); display:none; z-index:101;
+  }
+  .drawer-overlay.open{display:block;}
+  .drawer{
+    position:fixed; top:0; right:0; height:100%; width:min(400px,92vw); background:var(--white);
+    transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column; z-index:102;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{
+    background:var(--pitch-dark); color:var(--chalk); padding:18px 20px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .drawer-head h3{margin:0; font-family:var(--head); text-transform:uppercase; letter-spacing:1px;}
+  .drawer-items{flex:1; overflow-y:auto; padding:14px 20px;}
+  .drawer-empty{font-family:var(--mono); color:#8b9285; font-size:0.85rem; padding:30px 0; text-align:center;}
+  .cart-line{display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--chalk-dim); align-items:center;}
+  .cart-line .jersey-svg{width:44px;height:44px;flex-shrink:0;}
+  .cart-line .cl-info{flex:1;}
+  .cart-line .cl-info h4{margin:0 0 2px; font-family:var(--head); font-size:0.9rem; text-transform:uppercase;}
+  .cart-line .cl-meta{font-family:var(--mono); font-size:0.72rem; color:#8b9285;}
+  .cart-line .cl-remove{background:none;border:none;color:var(--red); font-size:0.75rem; font-family:var(--mono); text-decoration:underline; padding:4px;}
+  .drawer-footer{padding:18px 20px; border-top:1px solid var(--chalk-dim);}
+  .drawer-total{display:flex; justify-content:space-between; font-family:var(--mono); font-size:1rem; margin-bottom:14px;}
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(120%); z-index:200;
+    background:var(--ink); color:var(--chalk); font-family:var(--mono); font-size:0.82rem;
+    padding:12px 20px; border-radius:3px; border-left:3px solid var(--turf); transition:transform .3s ease;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:860px){
+    .main-nav{position:fixed; top:60px; left:0; right:0; background:var(--pitch-dark); flex-direction:column; align-items:flex-start; padding:14px 24px; gap:16px; display:none; border-bottom:3px solid var(--gold);}
+    .main-nav.open{display:flex;}
+    .nav-toggle{display:block;}
+    .hero-inner{grid-template-columns:1fr;}
+    .scan-band-inner{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="#top" class="logo">LEADER<span class="num">SPORT</span></a>
+    <nav class="main-nav" id="mainNav">
+      <a href="#kids">Kids</a>
+      <a href="#mens">Men</a>
+      <a href="#scan">Scan Jersey</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn btn-solid" id="openScanTop">Scan Jersey</button>
+      <button class="cart-btn" id="openCart" aria-label="Open cart">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/><path d="M6 6L4 3H2"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <p class="eyebrow">Pitch-ready kits, checked before checkout</p>
+        <h1>SCAN IT.<br>SIZE IT.<br><span>WEAR IT.</span></h1>
+        <p class="lead">Every Leader Sport jersey ships with a scannable tag. Point your camera at it and see exactly which sizes are sitting in stock right now — no guessing, no returns.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-solid" id="heroScanBtn">Scan a Jersey Tag</button>
+          <a href="#kids" class="btn">Browse the Kits</a>
+        </div>
+      </div>
+      <div class="scoreboard" aria-hidden="true">
+        <div class="scoreboard-head"><span><span class="scoreboard-dot"></span>LIVE STOCK FEED</span><span>LS-001</span></div>
+        <div class="board-rows" id="heroBoard"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shop" id="kids">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Ages 5–14 · Sizes 20–30</p>
+        <h2>Kids Kits</h2>
+      </div>
+      <p class="section-note">Junior sizing runs 20 to 30 — match it to your last kit's size, not your child's age.</p>
+    </div>
+    <div class="grid" id="kidsGrid"></div>
+  </section>
+
+  <section class="scan-band" id="scan">
+    <div class="scan-band-inner">
+      <div>
+        <p class="eyebrow" style="color:var(--turf-bright)">Instant size check</p>
+        <h2>Already holding a jersey?</h2>
+        <p>Scan the QR on its hang tag and we'll pull the live size and stock grid for that exact kit — kids or mens, no searching required.</p>
+        <div class="hero-ctas" style="margin-top:20px;">
+          <button class="btn btn-solid" id="openScanMid">Open Scanner</button>
+        </div>
+      </div>
+      <div class="scan-illustration">
+        [ TAG · QR · BARCODE ]<br><br>
+        ▓▓▌▌▓░▌▓▓░▌▌▓▓░▌▌▓<br>
+        LS-XXX-XX &nbsp;·&nbsp; hold steady &nbsp;·&nbsp; good light
+      </div>
+    </div>
+  </section>
+
+  <section class="shop" id="mens">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Sizes S – 2XL</p>
+        <h2>Men's Kits</h2>
+      </div>
+      <p class="section-note">True-to-size club fit. Between sizes? Go up for a relaxed cut.</p>
+    </div>
+    <div class="grid" id="mensGrid"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <a href="#top" class="logo">LEADER<span class="num" style="color:var(--gold)">SPORT</span></a>
+      <p class="fine">Demo storefront — inventory shown is sample data for this build, not a live warehouse feed.</p>
+    </div>
+    <div class="fine">© 2026 Leader Sport. All kits fictional. No club crests used.</div>
+  </div>
+</footer>
+
+<!-- Scanner Modal -->
+<div class="modal-overlay" id="scanModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Scan Jersey Tag</h3>
+      <button class="modal-close" data-close="scanModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="qr-reader"></div>
+      <div class="scan-status" id="scanStatus">Point your camera at a jersey's QR tag to check its sizes.</div>
+      <div class="manual-row">
+        <input type="text" id="manualCode" placeholder="or type a tag code, e.g. LS-M-01" autocomplete="off">
+        <button class="btn" style="border-color:var(--pitch); color:var(--ink);" id="manualLookupBtn">Look up</button>
+      </div>
+      <button class="btn" style="margin-top:10px; border-color:var(--turf); color:var(--pitch); width:100%;" id="simScanBtn">Simulate a scan (no camera)</button>
+
+      <div class="result-card" id="scanResult">
+        <div class="result-head">
+          <div class="jersey-svg" id="resultSvg"></div>
+          <div>
+            <h4 style="margin:0; font-family:var(--head); text-transform:uppercase;" id="resultName"></h4>
+            <div class="card-sku" id="resultSku"></div>
+          </div>
+        </div>
+        <div class="result-sizes" id="resultSizes"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tag Preview Modal -->
+<div class="modal-overlay" id="tagModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Jersey Tag</h3>
+      <button class="modal-close" data-close="tagModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tag-card">
+        <h4 style="margin:0; font-family:var(--head); text-transform:uppercase;" id="tagName"></h4>
+        <div id="qr-render"></div>
+        <div class="barcode-fake"></div>
+        <div class="tag-code" id="tagCode"></div>
+      </div>
+      <p class="section-note" style="margin-top:14px;">Scan this with the tool above, or type the code into the manual lookup, to see this jersey's live sizes.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Drawer -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Shopping bag">
+  <div class="drawer-head">
+    <h3>Your Bag</h3>
+    <button class="modal-close" id="closeDrawer">✕</button>
+  </div>
+  <div class="drawer-items" id="drawerItems"></div>
+  <div class="drawer-footer">
+    <div class="drawer-total"><span>Subtotal</span><span id="drawerSubtotal">$0</span></div>
+    <button class="btn btn-solid" style="width:100%;" id="checkoutBtn">Checkout</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- Product data (mock inventory) ---------------- */
+const KIDS_SIZES = ['20','22','24','26','28','30'];
+const MENS_SIZES = ['S','M','L','XL','2XL'];
+
+function jerseySVG(main, accent, num){
+  return `<svg viewBox="0 0 120 120" class="jersey-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M30 10 L45 10 L60 24 L75 10 L90 10 L110 30 L98 43 L91 36 L91 106 L29 106 L29 36 L22 43 L10 30 Z" fill="${main}"/>
+    <path d="M45 10 L60 24 L75 10 L69 18 L60 28 L51 18 Z" fill="${accent}"/>
+    <rect x="29" y="36" width="7" height="70" fill="${accent}"/>
+    <rect x="84" y="36" width="7" height="70" fill="${accent}"/>
+    <text x="60" y="82" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="26" fill="${accent}" font-weight="700">${num}</text>
+  </svg>`;
+}
+
+const kidsProducts = [
+  {id:'LS-K-01', name:'Junior Home Kit', price:39, main:'#123A28', accent:'#EEF1E8', num:'10', sizes:{20:5,22:0,24:6,26:3,28:2,30:0}},
+  {id:'LS-K-02', name:'Junior Away Kit', main:'#1B2B57', accent:'#D8A93B', price:39, num:'7', sizes:{20:0,22:4,24:4,26:0,28:5,30:2}},
+  {id:'LS-K-03', name:'Junior Third Kit', main:'#171512', accent:'#C1443C', price:41, num:'9', sizes:{20:3,22:3,24:0,26:2,28:0,30:1}},
+  {id:'LS-K-04', name:'Mini Training Tee', main:'#5A625A', accent:'#EEF1E8', price:29, num:'4', sizes:{20:6,22:6,24:5,26:4,28:3,30:2}},
+  {id:'LS-K-05', name:'Academy GK Kit', main:'#D8A93B', accent:'#171512', price:36, num:'1', sizes:{20:2,22:0,24:0,26:1,28:0,30:0}},
+  {id:'LS-K-06', name:'Junior Retro Kit', main:'#6E1F2A', accent:'#EEF1E8', price:44, num:'11', sizes:{20:0,22:2,24:3,26:0,28:0,30:2}},
+];
+
+const mensProducts = [
+  {id:'LS-M-01', name:'Home Match Jersey', main:'#123A28', accent:'#EEF1E8', price:79, num:'10', sizes:{S:4,M:6,L:0,XL:3,'2XL':1}},
+  {id:'LS-M-02', name:'Away Match Jersey', main:'#1B2B57', accent:'#D8A93B', price:79, num:'7', sizes:{S:0,M:5,L:5,XL:0,'2XL':2}},
+  {id:'LS-M-03', name:'Third Kit Jersey', main:'#171512', accent:'#C1443C', price:82, num:'9', sizes:{S:3,M:0,L:4,XL:2,'2XL':0}},
+  {id:'LS-M-04', name:'Goalkeeper Jersey', main:'#D8A93B', accent:'#171512', price:76, num:'1', sizes:{S:2,M:2,L:0,XL:0,'2XL':1}},
+  {id:'LS-M-05', name:'Training Jersey', main:'#5A625A', accent:'#EEF1E8', price:54, num:'8', sizes:{S:6,M:6,L:5,XL:4,'2XL':3}},
+  {id:'LS-M-06', name:'Retro Classic Jersey', main:'#6E1F2A', accent:'#EEF1E8', price:89, num:'11', sizes:{S:0,M:1,L:0,XL:2,'2XL':0}},
+];
+
+const allProducts = [...kidsProducts.map(p=>({...p,cat:'kids',sizeList:KIDS_SIZES})), ...mensProducts.map(p=>({...p,cat:'mens',sizeList:MENS_SIZES}))];
+const productById = Object.fromEntries(allProducts.map(p=>[p.id,p]));
+
+/* ---------------- Render product grids ---------------- */
+function renderGrid(container, products, sizeList){
+  container.innerHTML = products.map(p=>{
+    const pills = sizeList.map(sz=>{
+      const stock = p.sizes[sz] ?? 0;
+      return `<button class="size-pill" data-stock="${stock}" data-size="${sz}" data-pid="${p.id}" ${stock===0?'disabled':''}>${sz}</button>`;
+    }).join('');
+    return `
+    <article class="card" data-pid="${p.id}">
+      <div class="card-media">
+        <span class="punch"></span>
+        ${jerseySVG(p.main,p.accent,p.num)}
+      </div>
+      <div class="card-body">
+        <h3>${p.name}</h3>
+        <div class="card-sku">TAG ${p.id}</div>
+        <div class="card-price">$${p.price}</div>
+        <div class="size-row">${pills}</div>
+        <div class="stock-hint" data-hint="${p.id}">Select a size to add to bag</div>
+        <div class="card-actions">
+          <button class="add-btn" data-pid="${p.id}" disabled>Add to Bag</button>
+          <button class="tag-btn" data-pid="${p.id}" title="View jersey tag">▤</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+renderGrid(document.getElementById('kidsGrid'), kidsProducts, KIDS_SIZES);
+renderGrid(document.getElementById('mensGrid'), mensProducts, MENS_SIZES);
+
+/* Hero scoreboard sample rows */
+const boardSample = [
+  {label:'M', pct:70}, {label:'L', pct:20}, {label:'XL', pct:45}, {label:'26', pct:55}
+];
+document.getElementById('heroBoard').innerHTML = boardSample.map(r=>`
+  <div class="board-row">
+    <span class="size-tag">${r.label}</span>
+    <span class="bar"><span style="width:${r.pct}%"></span></span>
+    <span class="stk">${r.pct>0? 'IN STOCK':'SOLD'}</span>
+  </div>`).join('');
+
+/* ---------------- Size selection + add to bag ---------------- */
+let selections = {}; // pid -> size
+document.querySelectorAll('.grid').forEach(grid=>{
+  grid.addEventListener('click', e=>{
+    const pill = e.target.closest('.size-pill');
+    if(pill && !pill.disabled){
+      const card = pill.closest('.card');
+      card.querySelectorAll('.size-pill').forEach(p=>p.classList.remove('selected'));
+      pill.classList.add('selected');
+      selections[pill.dataset.pid] = pill.dataset.size;
+      const addBtn = card.querySelector('.add-btn');
+      addBtn.disabled = false;
+      card.querySelector('[data-hint]').textContent = `Size ${pill.dataset.size} selected`;
+      return;
+    }
+    const addBtn = e.target.closest('.add-btn');
+    if(addBtn && !addBtn.disabled){
+      const pid = addBtn.dataset.pid;
+      addToCart(pid, selections[pid]);
+      return;
+    }
+    const tagBtn = e.target.closest('.tag-btn');
+    if(tagBtn){
+      openTagModal(tagBtn.dataset.pid);
+    }
+  });
+});
+
+/* ---------------- Cart ---------------- */
+let cart = []; // {pid, size, qty}
+function addToCart(pid, size){
+  if(!size) return;
+  const existing = cart.find(c=>c.pid===pid && c.size===size);
+  if(existing){ existing.qty += 1; } else { cart.push({pid, size, qty:1}); }
+  renderCart();
+  showToast(`Added ${productById[pid].name} · size ${size} to your bag`);
+}
+function removeFromCart(idx){
+  cart.splice(idx,1);
+  renderCart();
+}
+function renderCart(){
+  const count = cart.reduce((a,c)=>a+c.qty,0);
+  document.getElementById('cartCount').textContent = count;
+  const itemsEl = document.getElementById('drawerItems');
+  if(cart.length===0){
+    itemsEl.innerHTML = `<div class="drawer-empty">Your bag is empty.<br>Scan a tag or pick a size to get started.</div>`;
+  } else {
+    itemsEl.innerHTML = cart.map((c,i)=>{
+      const p = productById[c.pid];
+      return `<div class="cart-line">
+        ${jerseySVG(p.main,p.accent,p.num)}
+        <div class="cl-info">
+          <h4>${p.name}</h4>
+          <div class="cl-meta">SIZE ${c.size} · QTY ${c.qty} · $${p.price*c.qty}</div>
+        </div>
+        <button class="cl-remove" data-idx="${i}">Remove</button>
+      </div>`;
+    }).join('');
+  }
+  const subtotal = cart.reduce((a,c)=>a + productById[c.pid].price*c.qty, 0);
+  document.getElementById('drawerSubtotal').textContent = `$${subtotal}`;
+}
+document.getElementById('drawerItems').addEventListener('click', e=>{
+  const btn = e.target.closest('.cl-remove');
+  if(btn) removeFromCart(parseInt(btn.dataset.idx));
+});
+renderCart();
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ---------------- Drawer open/close ---------------- */
+const drawer = document.getElementById('cartDrawer');
+const drawerOverlay = document.getElementById('drawerOverlay');
+function openDrawer(){ drawer.classList.add('open'); drawerOverlay.classList.add('open'); }
+function closeDrawer(){ drawer.classList.remove('open'); drawerOverlay.classList.remove('open'); }
+document.getElementById('openCart').addEventListener('click', openDrawer);
+document.getElementById('closeDrawer').addEventListener('click', closeDrawer);
+drawerOverlay.addEventListener('click', closeDrawer);
+document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+  if(cart.length===0){ showToast("Your bag is empty — add a jersey first."); return; }
+  showToast("Demo store — checkout isn't wired up to payment yet.");
+});
+
+/* ---------------- Modal open/close helpers ---------------- */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('[data-close]').forEach(btn=>{
+  btn.addEventListener('click', ()=>closeModal(btn.dataset.close));
+});
+document.querySelectorAll('.modal-overlay').forEach(ov=>{
+  ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('open'); });
+});
+
+/* ---------------- Tag preview modal (QR generation) ---------------- */
+function openTagModal(pid){
+  const p = productById[pid];
+  document.getElementById('tagName').textContent = p.name;
+  document.getElementById('tagCode').textContent = p.id;
+  const holder = document.getElementById('qr-render');
+  holder.innerHTML = '';
+  try{
+    new QRCode(holder, { text: p.id, width:140, height:140, colorDark:'#0E120F', colorLight:'#ffffff' });
+  }catch(err){
+    holder.innerHTML = `<div class="section-note">QR preview unavailable — code is still: <strong>${p.id}</strong></div>`;
+  }
+  openModal('tagModal');
+}
+
+/* ---------------- Scanner ---------------- */
+let html5QrCode;
+let scannerRunning = false;
+
+function displayScanResult(pid){
+  const p = productById[pid];
+  if(!p){
+    const statusEl = document.getElementById('scanStatus');
+    statusEl.textContent = `Code "${pid}" doesn't match any jersey in our system. Check the tag or try manual entry.`;
+    statusEl.classList.add('err');
+    document.getElementById('scanResult').classList.remove('show');
+    return;
+  }
+  const statusEl = document.getElementById('scanStatus');
+  statusEl.classList.remove('err');
+  statusEl.textContent = `Tag recognized: ${p.name} (${p.id})`;
+  document.getElementById('resultSvg').innerHTML = jerseySVG(p.main,p.accent,p.num);
+  document.getElementById('resultName').textContent = p.name;
+  document.getElementById('resultSku').textContent = `TAG ${p.id} · ${p.cat==='kids' ? 'Kids sizing 20–30' : "Men's sizing S–2XL"}`;
+  document.getElementById('resultSizes').innerHTML = p.sizeList.map(sz=>{
+    const stock = p.sizes[sz] ?? 0;
+    return `<div class="${stock>0?'in':'out'}">${sz}<br>${stock>0? stock+' left':'sold out'}</div>`;
+  }).join('');
+  document.getElementById('scanResult').classList.add('show');
+}
+
+function onScanSuccess(decodedText){
+  displayScanResult(decodedText.trim());
+}
+
+function startScanner(){
+  const statusEl = document.getElementById('scanStatus');
+  if(typeof Html5Qrcode === 'undefined'){
+    statusEl.textContent = 'Camera scanner library failed to load — use manual code entry or Simulate Scan below.';
+    statusEl.classList.add('err');
+    return;
+  }
+  html5QrCode = new Html5Qrcode("qr-reader");
+  statusEl.textContent = 'Requesting camera access…';
+  html5QrCode.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: 220 },
+    onScanSuccess,
+    ()=>{ /* per-frame scan failures are normal, ignore */ }
+  ).then(()=>{
+    scannerRunning = true;
+    statusEl.textContent = 'Point your camera at a jersey\'s QR tag.';
+  }).catch(err=>{
+    statusEl.textContent = 'Camera unavailable in this browser/preview. Use manual code entry or Simulate Scan below.';
+    statusEl.classList.add('err');
+  });
+}
+function stopScanner(){
+  if(html5QrCode && scannerRunning){
+    html5QrCode.stop().catch(()=>{});
+    scannerRunning = false;
+  }
+}
+
+function openScanner(){
+  document.getElementById('scanResult').classList.remove('show');
+  document.getElementById('scanStatus').classList.remove('err');
+  document.getElementById('scanStatus').textContent = 'Starting camera…';
+  openModal('scanModal');
+  setTimeout(startScanner, 150);
+}
+['openScanTop','heroScanBtn','openScanMid'].forEach(id=>{
+  document.getElementById(id).addEventListener('click', openScanner);
+});
+document.querySelector('[data-close="scanModal"]').addEventListener('click', stopScanner);
+document.getElementById('scanModal').addEventListener('click', e=>{
+  if(e.target.id==='scanModal') stopScanner();
+});
+
+document.getElementById('manualLookupBtn').addEventListener('click', ()=>{
+  const val = document.getElementById('manualCode').value.trim();
+  if(val) displayScanResult(val);
+});
+document.getElementById('manualCode').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ document.getElementById('manualLookupBtn').click(); }
+});
+document.getElementById('simScanBtn').addEventListener('click', ()=>{
+  const pick = allProducts[Math.floor(Math.random()*allProducts.length)];
+  displayScanResult(pick.id);
+});
+
+/* ---------------- Mobile nav ---------------- */
+document.getElementById('navToggle').addEventListener('click', ()=>{
+  document.getElementById('mainNav').classList.toggle('open');
+});
+document.querySelectorAll('#mainNav a').forEach(a=>{
+  a.addEventListener('click', ()=>document.getElementById('mainNav').classList.remove('open'));
+});
+</script>
+</body>
+</html>
